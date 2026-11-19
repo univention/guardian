@@ -1,45 +1,110 @@
-@%@UCRWARNING=# @%@
+# @%@UCRWARNING=# @%@
 # SPDX-FileCopyrightText: 2026 Univention GmbH
 # SPDX-License-Identifier: AGPL-3.0-only
 
 # https://docs.cerbos.dev/cerbos/latest/configuration/index.html
 
-server:
-  httpListenAddr: ":3592"
-  grpcListenAddr: ":3593"
-@!@
-if configRegistry.is_true('guardian/cerbos/audit-logging/enabled', False):
-    print('  logRequestPayloads: true')
-@!@
-  playgroundEnabled: false
-  apiExplorerEnabled: false
-  requestLimits:
-    maxActionsPerResource: 500
-    maxResourcesPerRequest: 500
+# @!@
+import yaml
 
-storage:
-  driver: "disk"
-  disk:
-    directory: "/policies"
-    watchForChanges: false
 
-schema:
-  enforcement: reject
+print('')
+# ruff: noqa: F821
 
-engine:
-  strictEvaluation: true
-  celErrorLogLevel: warn
 
-@!@
-if configRegistry.is_true('guardian/cerbos/audit-logging/enabled', False):
-    print('audit:')
-    print('  enabled: true')
-    print('  accessLogsEnabled: true')
-    print('  decisionLogsEnabled: true')
-    print('  backend: file')
-    print('  file:')
-    print('    path: stdout')
-    print('')
-@!@
-telemetry:
-  disabled: true
+def _bool(name, default):
+    return configRegistry.is_true(name, default)
+
+
+def _value(name, default):
+    return configRegistry.get(name, default)
+
+
+def _int(name, default):
+    return int(_value(name, default))
+
+
+def _list(name, default):
+    return [item.strip() for item in _value(name, default).split(',') if item.strip()]
+
+
+audit_logging = configRegistry.is_true('guardian/cerbos/audit-logging/enabled', False)
+
+cerbos_config = {
+    'server': {
+        # 'httpListenAddr': _value('guardian/cerbos/server/http-listen-addr', ':3592'),
+        # 'grpcListenAddr': _value('guardian/cerbos/server/grpc-listen-addr', ':3593'),
+        'logRequestPayloads': audit_logging or _bool('guardian/cerbos/server/log-request-payloads', False),
+        'metricsEnabled': _bool('guardian/cerbos/server/metrics-enabled', True),
+        'udsFileMode': 0o766,  # _int('guardian/cerbos/server/uds-file-mode', 0o766),
+        'adminAPI': {
+            'enabled': _bool('guardian/cerbos/server/admin-api/enabled', False),
+        },
+        'advanced': {
+            'grpc': {
+                'connectionTimeout': _value('guardian/cerbos/server/advanced/grpc/connection-timeout', '60s'),
+                'maxConcurrentStreams': _int('guardian/cerbos/server/advanced/grpc/max-concurrent-streams', 1024),
+                'maxConnectionAge': _value('guardian/cerbos/server/advanced/grpc/max-connection-age', '600s'),
+                'maxRecvMsgSizeBytes': _int('guardian/cerbos/server/advanced/grpc/max-recv-msg-size-bytes', 83886080),  # default of 4 MB is not enough!
+            },
+            'http': {
+                'idleTimeout': _value('guardian/cerbos/server/advanced/http/idle-timeout', '120s'),
+                'readHeaderTimeout': _value('guardian/cerbos/server/advanced/http/read-header-timeout', '15s'),
+                'readTimeout': _value('guardian/cerbos/server/advanced/http/read-timeout', '30s'),
+                'writeTimeout': _value('guardian/cerbos/server/advanced/http/write-timeout', '30s'),
+            },
+        },
+        # 'cors': {
+        #     'allowedHeaders': _list('guardian/cerbos/server/cors/allowed-headers', 'content-type'),
+        #     'allowedOrigins': _list('guardian/cerbos/server/cors/allowed-origins', '*'),
+        #     'disabled': _bool('guardian/cerbos/server/cors/disabled', True),
+        #     'maxAge': _value('guardian/cerbos/server/cors/max-age', '10s'),
+        # },
+        # 'tls': {
+        #     'caCert': _value('guardian/cerbos/server/tls/ca-cert', '/path/to/CA_certificate'),
+        #     'cert': _value('guardian/cerbos/server/tls/cert', '/path/to/certificate'),
+        #     'key': _value('guardian/cerbos/server/tls/key', '/path/to/private_key'),
+        # },
+        'requestLimits': {
+            'maxActionsPerResource': _int('guardian/cerbos/server/request-limits/max-actions-per-resource', 4000),
+            'maxResourcesPerRequest': _int('guardian/cerbos/server/request-limits/max-resources-per-request', 4000),
+        },
+        'playgroundEnabled': False,
+        'apiExplorerEnabled': False,
+    },
+    'storage': {
+        'driver': 'disk',
+        'disk': {
+            'directory': '/policies',
+            'watchForChanges': False,
+        },
+    },
+    'schema': {
+        'enforcement': 'reject',
+    },
+    'engine': {
+        'strictEvaluation': _bool('guardian/cerbos/engine/strict-evaluation', True),
+        'celErrorLogLevel': _value('guardian/cerbos/engine/cel-error-log-level', 'warn'),
+        # 'defaultPolicyVersion': _value('guardian/cerbos/engine/default-policy-version', 'default'),
+        # 'defaultScope': _value('guardian/cerbos/engine/default-scope', ''),
+        # 'lenientScopeSearch': _bool('guardian/cerbos/engine/lenient-scope-search', False),
+        'policyLoaderTimeout': _value('guardian/cerbos/engine/policy-loader-timeout', '2s'),
+    },
+    'telemetry': {
+        'disabled': True,
+    },
+}
+
+if audit_logging:
+    cerbos_config['audit'] = {
+        'enabled': True,
+        'accessLogsEnabled': True,
+        'decisionLogsEnabled': True,
+        'backend': 'file',
+        'file': {
+            'path': 'stdout',
+        },
+    }
+
+print(yaml.dump(cerbos_config, sort_keys=False))
+# @!@

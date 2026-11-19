@@ -12,3 +12,102 @@ Description[de]=Aktiviert das Cerbos-Audit-Logging, wobei Zugriffs- und Entschei
 Type=bool
 Categories=service-guardian
 Default=false
+
+[guardian/cerbos/server/log-request-payloads]
+Description[en]=Log Cerbos request payloads.
+Description[de]=Protokolliert die Cerbos-Anfrageinhalte.
+Type=bool
+Categories=service-guardian
+Default=false
+
+[guardian/cerbos/server/metrics-enabled]
+Description[en]=Enable the Cerbos metrics endpoint.
+Description[de]=Aktiviert den Cerbos-Metrik-Endpunkt.
+Type=bool
+Categories=service-guardian
+Default=true
+
+[guardian/cerbos/server/advanced/grpc/connection-timeout]
+Description[en]=Timeout for establishing Cerbos gRPC connections.
+Description[de]=Zeitlimit für den Aufbau von Cerbos-gRPC-Verbindungen.
+Type=str
+Categories=service-guardian
+Default=60s
+
+[guardian/cerbos/server/advanced/grpc/max-concurrent-streams]
+Description[en]=Maximum concurrent streams per Cerbos gRPC connection.
+Description[de]=Maximale Anzahl gleichzeitiger Streams pro Cerbos-gRPC-Verbindung.
+Type=int
+Categories=service-guardian
+Default=1024
+
+[guardian/cerbos/server/advanced/grpc/max-connection-age]
+Description[en]=Maximum age of a Cerbos gRPC connection.
+Description[de]=Maximales Alter einer Cerbos-gRPC-Verbindung.
+Type=str
+Categories=service-guardian
+Default=600s
+
+[guardian/cerbos/server/advanced/grpc/max-recv-msg-size-bytes]
+Description[en]=Maximum Cerbos gRPC request message size in bytes.
+Description[de]=Maximale Größe einer Cerbos-gRPC-Anfrage in Byte.
+Type=int
+Categories=service-guardian
+Default=83886080
+
+[guardian/cerbos/server/advanced/http/idle-timeout]
+Description[en]=Cerbos HTTP keepalive timeout.
+Description[de]=Keepalive-Zeitlimit für Cerbos-HTTP-Verbindungen.
+Type=str
+Categories=service-guardian
+Default=120s
+
+[guardian/cerbos/server/advanced/http/read-header-timeout]
+Description[en]=Cerbos HTTP request header read timeout.
+Description[de]=Zeitlimit zum Lesen der Cerbos-HTTP-Anfrageheader.
+Type=str
+Categories=service-guardian
+Default=15s
+
+[guardian/cerbos/server/advanced/http/read-timeout]
+Description[en]=Cerbos HTTP request read timeout.
+Description[de]=Zeitlimit zum Lesen einer Cerbos-HTTP-Anfrage.
+Type=str
+Categories=service-guardian
+Default=30s
+
+[guardian/cerbos/server/advanced/http/write-timeout]
+Description[en]=Cerbos HTTP response write timeout.
+Description[de]=Zeitlimit zum Schreiben einer Cerbos-HTTP-Antwort.
+Type=str
+Categories=service-guardian
+Default=30s
+
+[guardian/cerbos/server/request-limits/max-actions-per-resource]
+Description[en]=Maximum Cerbos actions per resource in one request.
+Description[de]=Maximale Anzahl von Cerbos-Aktionen pro Ressource in einer Anfrage.
+Type=int
+Categories=service-guardian
+Default=4000
+
+[guardian/cerbos/server/request-limits/max-resources-per-request]
+Description[en]=Maximum Cerbos resources in one request.
+Description[de]=Maximale Anzahl von Cerbos-Ressourcen in einer Anfrage.
+Type=int
+Categories=service-guardian
+Default=4000
+
+[guardian/cerbos/engine/cel-error-log-level]
+Description[en]=Cerbos CEL runtime error log level.
+Description[de]=Protokollierungsstufe für Cerbos-CEL-Laufzeitfehler.
+Type=str
+Categories=service-guardian
+Default=warn
+Regex=^(none|debug|info|warn|error)$
+
+[guardian/cerbos/engine/policy-loader-timeout]
+Description[en]=Timeout for loading Cerbos policies.
+Description[de]=Zeitlimit zum Laden von Cerbos-Richtlinien.
+Type=str
+Categories=service-guardian
+Default=2s
