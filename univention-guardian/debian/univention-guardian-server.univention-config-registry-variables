@@ -13,6 +13,20 @@ Type=bool
 Categories=service-guardian
 Default=false
 
+[guardian/cerbos/server/http-listen-addr]
+Description[en]=Cerbos HTTP listen address.
+Description[de]=Cerbos-HTTP-Adresse, auf der Verbindungen angenommen werden.
+Type=str
+Categories=service-guardian
+Default=:3592
+
+[guardian/cerbos/server/grpc-listen-addr]
+Description[en]=Cerbos gRPC listen address.
+Description[de]=Cerbos-gRPC-Adresse, auf der Verbindungen angenommen werden.
+Type=str
+Categories=service-guardian
+Default=:3593
+
 [guardian/cerbos/server/log-request-payloads]
 Description[en]=Log Cerbos request payloads.
 Description[de]=Protokolliert die Cerbos-Anfrageinhalte.
@@ -26,6 +40,20 @@ Description[de]=Aktiviert den Cerbos-Metrik-Endpunkt.
 Type=bool
 Categories=service-guardian
 Default=true
+
+[guardian/cerbos/server/uds-file-mode]
+Description[en]=File mode for Cerbos Unix domain sockets.
+Description[de]=Dateirechte für die Unix-Domain-Sockets von Cerbos.
+Type=int
+Categories=service-guardian
+Default=502
+
+[guardian/cerbos/server/admin-api/enabled]
+Description[en]=Enable the Cerbos admin API.
+Description[de]=Aktiviert die Cerbos-Administrations-API.
+Type=bool
+Categories=service-guardian
+Default=false
 
 [guardian/cerbos/server/advanced/grpc/connection-timeout]
 Description[en]=Timeout for establishing Cerbos gRPC connections.
@@ -83,19 +111,75 @@ Type=str
 Categories=service-guardian
 Default=30s
 
+[guardian/cerbos/server/cors/allowed-headers]
+Description[en]=Comma-separated list of headers allowed by Cerbos CORS.
+Description[de]=Kommagetrennte Liste der von Cerbos-CORS erlaubten Header.
+Type=str
+Categories=service-guardian
+Default=content-type
+
+[guardian/cerbos/server/cors/allowed-origins]
+Description[en]=Comma-separated list of origins allowed by Cerbos CORS.
+Description[de]=Kommagetrennte Liste der von Cerbos-CORS erlaubten Ursprünge.
+Type=str
+Categories=service-guardian
+Default=*
+
+[guardian/cerbos/server/cors/disabled]
+Description[en]=Disable Cerbos CORS.
+Description[de]=Deaktiviert Cerbos-CORS.
+Type=bool
+Categories=service-guardian
+Default=true
+
+[guardian/cerbos/server/cors/max-age]
+Description[en]=Maximum age of the Cerbos CORS preflight check.
+Description[de]=Maximale Gültigkeitsdauer der Cerbos-CORS-Preflight-Prüfung.
+Type=str
+Categories=service-guardian
+Default=10s
+
+[guardian/cerbos/server/tls/ca-cert]
+Description[en]=Path to the Cerbos TLS client CA certificate.
+Description[de]=Pfad zum Cerbos-TLS-CA-Zertifikat für Clients.
+Type=str
+Categories=service-guardian
+Default=/path/to/CA_certificate
+
+[guardian/cerbos/server/tls/cert]
+Description[en]=Path to the Cerbos TLS certificate.
+Description[de]=Pfad zum Cerbos-TLS-Zertifikat.
+Type=str
+Categories=service-guardian
+Default=/path/to/certificate
+
+[guardian/cerbos/server/tls/key]
+Description[en]=Path to the Cerbos TLS private key.
+Description[de]=Pfad zum privaten Cerbos-TLS-Schlüssel.
+Type=str
+Categories=service-guardian
+Default=/path/to/private_key
+
 [guardian/cerbos/server/request-limits/max-actions-per-resource]
 Description[en]=Maximum Cerbos actions per resource in one request.
 Description[de]=Maximale Anzahl von Cerbos-Aktionen pro Ressource in einer Anfrage.
 Type=int
 Categories=service-guardian
-Default=4000
+Default=500
 
 [guardian/cerbos/server/request-limits/max-resources-per-request]
 Description[en]=Maximum Cerbos resources in one request.
 Description[de]=Maximale Anzahl von Cerbos-Ressourcen in einer Anfrage.
 Type=int
 Categories=service-guardian
-Default=4000
+Default=500
+
+[guardian/cerbos/engine/strict-evaluation]
+Description[en]=Deny an action when Cerbos policy evaluation raises an error.
+Description[de]=Verweigert eine Aktion, wenn bei der Auswertung einer Cerbos-Richtlinie ein Fehler auftritt.
+Type=bool
+Categories=service-guardian
+Default=true
 
 [guardian/cerbos/engine/cel-error-log-level]
 Description[en]=Cerbos CEL runtime error log level.
@@ -104,6 +188,34 @@ Type=str
 Categories=service-guardian
 Default=warn
 Regex=^(none|debug|info|warn|error)$
+
+[guardian/cerbos/engine/default-policy-version]
+Description[en]=Default Cerbos policy version.
+Description[de]=Standardversion der Cerbos-Richtlinie.
+Type=str
+Categories=service-guardian
+Default=default
+
+[guardian/cerbos/engine/default-scope]
+Description[en]=Default Cerbos policy scope.
+Description[de]=Standardbereich der Cerbos-Richtlinie.
+Type=str
+Categories=service-guardian
+Default=
+
+[guardian/cerbos/engine/globals/environment]
+Description[en]=Environment value exposed to Cerbos policy conditions.
+Description[de]=Umgebungswert, der den Bedingungen von Cerbos-Richtlinien zur Verfügung gestellt wird.
+Type=str
+Categories=service-guardian
+Default=staging
+
+[guardian/cerbos/engine/lenient-scope-search]
+Description[en]=Allow Cerbos to search parent scopes when a scope is missing.
+Description[de]=Erlaubt Cerbos, bei einem fehlenden Bereich übergeordnete Bereiche zu durchsuchen.
+Type=bool
+Categories=service-guardian
+Default=false
 
 [guardian/cerbos/engine/policy-loader-timeout]
 Description[en]=Timeout for loading Cerbos policies.

@@ -30,16 +30,13 @@ def _list(name, default):
 
 audit_logging = configRegistry.is_true('guardian/cerbos/audit-logging/enabled', False)
 
-with open('/usr/share/univention-guardian-server/ldap-schema.yaml') as fd:
-    ldap_schema = yaml.safe_load(fd)
-
 cerbos_config = {
     'server': {
-        # 'httpListenAddr': _value('guardian/cerbos/server/http-listen-addr', ':3592'),
-        # 'grpcListenAddr': _value('guardian/cerbos/server/grpc-listen-addr', ':3593'),
+        'httpListenAddr': _value('guardian/cerbos/server/http-listen-addr', ':3592'),
+        'grpcListenAddr': _value('guardian/cerbos/server/grpc-listen-addr', ':3593'),
         'logRequestPayloads': audit_logging or _bool('guardian/cerbos/server/log-request-payloads', False),
         'metricsEnabled': _bool('guardian/cerbos/server/metrics-enabled', True),
-        'udsFileMode': 0o766,  # _int('guardian/cerbos/server/uds-file-mode', 0o766),
+        'udsFileMode': _int('guardian/cerbos/server/uds-file-mode', 0o766),
         'adminAPI': {
             'enabled': _bool('guardian/cerbos/server/admin-api/enabled', False),
         },
@@ -48,7 +45,7 @@ cerbos_config = {
                 'connectionTimeout': _value('guardian/cerbos/server/advanced/grpc/connection-timeout', '60s'),
                 'maxConcurrentStreams': _int('guardian/cerbos/server/advanced/grpc/max-concurrent-streams', 1024),
                 'maxConnectionAge': _value('guardian/cerbos/server/advanced/grpc/max-connection-age', '600s'),
-                'maxRecvMsgSizeBytes': _int('guardian/cerbos/server/advanced/grpc/max-recv-msg-size-bytes', 83886080),  # default of 4 MB is not enough!
+                'maxRecvMsgSizeBytes': _int('guardian/cerbos/server/advanced/grpc/max-recv-msg-size-bytes', 83886080),
             },
             'http': {
                 'idleTimeout': _value('guardian/cerbos/server/advanced/http/idle-timeout', '120s'),
@@ -57,20 +54,20 @@ cerbos_config = {
                 'writeTimeout': _value('guardian/cerbos/server/advanced/http/write-timeout', '30s'),
             },
         },
-        # 'cors': {
-        #     'allowedHeaders': _list('guardian/cerbos/server/cors/allowed-headers', 'content-type'),
-        #     'allowedOrigins': _list('guardian/cerbos/server/cors/allowed-origins', '*'),
-        #     'disabled': _bool('guardian/cerbos/server/cors/disabled', True),
-        #     'maxAge': _value('guardian/cerbos/server/cors/max-age', '10s'),
-        # },
+        'cors': {
+            'allowedHeaders': _list('guardian/cerbos/server/cors/allowed-headers', 'content-type'),
+            'allowedOrigins': _list('guardian/cerbos/server/cors/allowed-origins', '*'),
+            'disabled': _bool('guardian/cerbos/server/cors/disabled', True),
+            'maxAge': _value('guardian/cerbos/server/cors/max-age', '10s'),
+        },
         # 'tls': {
         #     'caCert': _value('guardian/cerbos/server/tls/ca-cert', '/path/to/CA_certificate'),
         #     'cert': _value('guardian/cerbos/server/tls/cert', '/path/to/certificate'),
         #     'key': _value('guardian/cerbos/server/tls/key', '/path/to/private_key'),
         # },
         'requestLimits': {
-            'maxActionsPerResource': _int('guardian/cerbos/server/request-limits/max-actions-per-resource', 4000),
-            'maxResourcesPerRequest': _int('guardian/cerbos/server/request-limits/max-resources-per-request', 4000),
+            'maxActionsPerResource': _int('guardian/cerbos/server/request-limits/max-actions-per-resource', 500),
+            'maxResourcesPerRequest': _int('guardian/cerbos/server/request-limits/max-resources-per-request', 500),
         },
         'playgroundEnabled': False,
         'apiExplorerEnabled': False,
@@ -88,13 +85,13 @@ cerbos_config = {
     'engine': {
         'strictEvaluation': _bool('guardian/cerbos/engine/strict-evaluation', True),
         'celErrorLogLevel': _value('guardian/cerbos/engine/cel-error-log-level', 'warn'),
-        # 'defaultPolicyVersion': _value('guardian/cerbos/engine/default-policy-version', 'default'),
-        # 'defaultScope': _value('guardian/cerbos/engine/default-scope', ''),
-        # 'lenientScopeSearch': _bool('guardian/cerbos/engine/lenient-scope-search', False),
-        'policyLoaderTimeout': _value('guardian/cerbos/engine/policy-loader-timeout', '2s'),
+        'defaultPolicyVersion': _value('guardian/cerbos/engine/default-policy-version', 'default'),
+        'defaultScope': _value('guardian/cerbos/engine/default-scope', ''),
         'globals': {
-            'ldapSchema': ldap_schema,
+            'environment': _value('guardian/cerbos/engine/globals/environment', 'staging'),
         },
+        'lenientScopeSearch': _bool('guardian/cerbos/engine/lenient-scope-search', False),
+        'policyLoaderTimeout': _value('guardian/cerbos/engine/policy-loader-timeout', '2s'),
     },
     'telemetry': {
         'disabled': True,
