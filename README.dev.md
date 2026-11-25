@@ -90,10 +90,60 @@ docker compose run pre-commit
 Run a local `cerbos compile` from the repo root to check correctness of policies.
 If you push changes to the files in `/policies` to your branch with an open MR,
 this also runs in the test stage in the job `compile-policies`.
+The policies use functions from our Cerbos patches,
+so compile them with a binary built from `cerbos/`, not with the upstream image:
 
 ```sh
-docker run --rm -v "$PWD/univention-guardian/policies:/policies" \
-  ghcr.io/cerbos/cerbos:0.54.0 compile /policies
+git submodule update --init
+go build -C cerbos -o ../docker/cerbos/cerbos ./cmd/cerbos
+./docker/cerbos/cerbos compile univention-guardian/policies
+```
+
+## Cerbos patches
+
+`cerbos/` pins a commit of
+[`authorization-engine/cerbos`](https://git.knut.univention.de/univention/dev/projects/authorization-engine/cerbos).
+Its `patches` branch is the stack that Guardian `main` pins.
+
+### Change a patch
+
+1. In `cerbos/`, branch from the pinned commit,
+   add a commit or a `git commit --fixup`,
+   and rebase onto the upstream release under the stack.
+2. Push the branch to `authorization-engine/cerbos`.
+   Guardian CI clones the pinned commit from there.
+3. Commit the new gitlink in Guardian and open a merge request
+   with the range-diff of the old and new stack in its description:
+
+   ```sh
+   git -C cerbos fetch origin patches && \
+   git -C cerbos range-diff origin/patches...HEAD
+   ```
+
+4. After the merge, check that `pin-patches` passed.
+   It points `patches` at the new stack and tags it `stack/<base>/<n>`.
+
+### Upgrade Cerbos
+
+A nightly pipeline schedule on `main` opens the upgrade merge request from the branch `cerbos-patches`
+when upstream has a newer release than the one under the stack.
+Like Renovate, the job updates that merge request for a newer release,
+and leaves it alone once someone else pushes to the branch.
+
+1. Review the range-diff in its description and merge it.
+2. For an upstream fix without a release,
+   run a pipeline on `main` with `CERBOS_UPGRADE_TO=main`.
+
+When a patch conflicts, the scheduled job fails.
+Rebase by hand, then continue from step 2 of [Change a patch](#change-a-patch):
+
+```sh
+git -C cerbos fetch origin \
+    --tags \
+    main && \
+git -C cerbos rebase \
+    --onto <release> \
+    "$(git -C cerbos merge-base HEAD origin/main)"
 ```
 
 ## Testing on UCS
@@ -115,6 +165,31 @@ For regular updates we do not need to make any changes on this component App.
 For new minor or major UCS versions we need to create a corresponding App in the
 provider portal (test App Center); see
 [New UCS major/minor version](#new-ucs-majorminor-version).
+
+### Chart and Cerbos image
+
+The Helm chart and the Cerbos image share one release tag, `vX.Y.Z-nubusN`.
+
+1. Read the upstream release `vX.Y.Z` under `cerbos/` on `main`:
+
+   ```sh
+   git -C cerbos describe \
+       --tags \
+       --match 'v[0-9]*' \
+       --exclude '*-*' \
+       "$(git -C cerbos merge-base HEAD origin/main)"
+   ```
+
+2. Tag `main` with `vX.Y.Z-nubusN`, where `N` is one more than the last release on `vX.Y.Z`,
+   and push the tag.
+   The tag pipeline fails if `cerbos/` does not contain `vX.Y.Z`.
+3. Check that the tag pipeline signed the image,
+   copied it to `nubus/images/cerbos` and published the chart.
+4. Before the next errata release, write the released image into
+   `univention-guardian/conffiles/usr/share/univention-guardian-server/docker-compose.yaml`
+   as `artifacts.software-univention.de/nubus/images/cerbos:X.Y.Z-nubusN@<digest>`.
+   The errata build reads that file from Git.
+   The digest is in the `pushed/cerbos` artifact of `container-build` in the tag pipeline.
 
 ### Errata release
 
