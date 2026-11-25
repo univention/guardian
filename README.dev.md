@@ -104,6 +104,8 @@ go build -C cerbos -o ../docker/cerbos/cerbos ./cmd/cerbos
 `cerbos/` pins a commit of
 [`authorization-engine/cerbos`](https://git.knut.univention.de/univention/dev/projects/authorization-engine/cerbos).
 Its `patches` branch is the stack that Guardian `main` pins.
+[`docs/cerbos/branches.html`](docs/cerbos/branches.html) steps through one upstream release.
+GitLab shows its source, so open it in a browser from your checkout.
 
 ### Change a patch
 
