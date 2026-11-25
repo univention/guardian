@@ -7,6 +7,8 @@ include:
     ref: "v1.72.2"
     file:
       - "jobs/container-build-direct-buildkit.yaml"
+      # Signs and attests every build; a release tag also copies the image to nubus/images.
+      - "jobs/container-publish-direct.yaml"
 
 variables:
   IMAGE_NAME: "cerbos"
@@ -181,6 +183,12 @@ container-build:
       artifacts: true
     - job: "build-cerbos"
       artifacts: true
+
+# The common-ci rule reads PUBLIC_RELEASE, a dotenv variable that rules cannot see.
+# The workflow starts a tag pipeline only for a release tag.
+promote-image-public:
+  rules:
+    - if: '$CI_COMMIT_TAG'
 
 # Both jobs push to the patch project, one at a time.
 # The image is the one of lint-pre-commit, which has git, curl, jq and helm-docs.

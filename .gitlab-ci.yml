@@ -20,8 +20,8 @@ include:
       - "defaults/nubus-workflow.yaml"
       - "jobs/lint-pre-commit.yaml"
       - "jobs/lint-commit-messages.yaml"
-      # Helm chart: derive the release version and publish to the OCI registry.
-      - "jobs/semantic-release-env.yaml"
+      # Helm chart and Cerbos image: the version comes from a protected release tag.
+      - "templates/tagged-release.yaml"
       - "jobs/package-and-publish-helm-charts-external.yaml"
   # Debian package: per-branch test builds, and release to the UCS errata repo.
   - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/debian-aptly@2.28.0"
@@ -47,6 +47,10 @@ variables:
 
 workflow:
   rules:
+    # A release is a protected vX.Y.Z-nubusN tag: the upstream Cerbos release and our patch revision on it.
+    - if: $CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+-nubus[0-9]+$/ && $CI_COMMIT_REF_PROTECTED == "true"
+    - if: $CI_COMMIT_TAG
+      when: never
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_OPEN_MERGE_REQUESTS
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_REF_PROTECTED == "true"
       # Only protected branches write the Go caches that every other pipeline reads.
@@ -58,8 +62,21 @@ workflow:
     - if: $CI_PIPELINE_SOURCE == "push"
     - if: $CI_PIPELINE_SOURCE == "web"
     - if: $CI_PIPELINE_SOURCE == "webide"
-    - if: $CI_COMMIT_TAG
     - if: $RUN_RENOVATE == "yes"
+
+# Branch and MR builds get <last release>-post-<ref slug>.
+# A release tag must name the upstream release that cerbos/ is based on.
+pre-semantic-release:
+  extends: ".tagged-release"
+  variables:
+    RELEASE_TAG_PATTERN: '^v[0-9]+\.[0-9]+\.[0-9]+-nubus[0-9]+$'
+    INITIAL_VERSION: "0.58.0"
+    GIT_SUBMODULE_DEPTH: "0"
+  before_script:
+    - |
+      if printf '%s' "${CI_COMMIT_TAG:-}" | grep -qE "${RELEASE_TAG_PATTERN}"; then
+        ci/cerbos/check-release-tag.sh "${CI_COMMIT_TAG}"
+      fi
 
 # Unit tests of the Helm chart in helm/guardian.
 test-chart-unit:
