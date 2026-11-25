@@ -122,6 +122,8 @@ test-cerbos:
         | grep -v -E '^github.com/cerbos/cerbos/internal/storage/(blob|overlay|git|db|db/postgres)$' \
         | xargs -r go test -tags=tests -race -p 4 -timeout=30m
   rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+      when: "never"
     - when: "on_success"
 
 # Runs every test again, ignoring the cached results test-cerbos reuses.
@@ -136,6 +138,8 @@ test-cerbos-uncached:
   variables:
     GOFLAGS: "-count=1"
   rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+      when: "never"
     - when: "manual"
       allow_failure: true
 
@@ -213,3 +217,16 @@ pin-patches:
         - cerbos
   script:
     - ci/cerbos/pin-patches.sh
+
+# Opens or updates the Cerbos upgrade merge request, see ci/cerbos/rebase-patches.sh.
+# Set CERBOS_UPGRADE_TO to "main" on the schedule or on a manual pipeline to rebase onto upstream main.
+rebase-cerbos-patches:
+  extends: ".cerbos-stack-job"
+  stage: "build"
+  variables:
+    CERBOS_UPGRADE_TO: "release"
+    CERBOS_UPGRADE_CC: "@jlohmer @fbest @ccastens @fbotner @jconde @ekipsang"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && ($CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web")'
+  script:
+    - ci/cerbos/rebase-patches.sh

@@ -51,6 +51,8 @@ workflow:
     - if: $CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+-nubus[0-9]+$/ && $CI_COMMIT_REF_PROTECTED == "true"
     - if: $CI_COMMIT_TAG
       when: never
+    # The nightly Cerbos upgrade, see rebase-cerbos-patches.
+    - if: $CI_PIPELINE_SOURCE == "schedule"
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_OPEN_MERGE_REQUESTS
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_REF_PROTECTED == "true"
       # Only protected branches write the Go caches that every other pipeline reads.
@@ -83,6 +85,10 @@ test-chart-unit:
   stage: test
   image: "gitregistry.knut.univention.de/univention/dev/nubus-for-k8s/common-helm/testrunner:0.30.1@sha256:c11f2d5210be69da131df071a442bfef55ff5892734b33718523579a74193602"
   needs: []
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
+    - when: on_success
   script:
     - helm dep build helm/guardian
     - pytest tests/chart
@@ -142,3 +148,21 @@ build-deb:
       compose="univention-guardian/conffiles/usr/share/univention-guardian-server/docker-compose.yaml"
       sed -i "s|^    image: .*/cerbos:.*|    image: ${image}|" "${compose}"
       grep -F -x "    image: ${image}" "${compose}"
+
+# The scheduled pipeline runs rebase-cerbos-patches alone, and a release tag publishes only the chart and image.
+# Schedules and tags have no push diff, so the changes rule of the errata jobs would match them.
+errata-import:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" || $CI_COMMIT_TAG'
+      when: "never"
+    - if: '$CI_COMMIT_REF_PROTECTED == "true"'
+      changes:
+        - "univention-guardian/debian/changelog"
+
+errata-build:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" || $CI_COMMIT_TAG'
+      when: "never"
+    - if: '$CI_COMMIT_REF_PROTECTED == "true"'
+      changes:
+        - "univention-guardian/debian/changelog"
