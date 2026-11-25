@@ -80,7 +80,7 @@ pre-semantic-release:
         ci/cerbos/check-release-tag.sh "${CI_COMMIT_TAG}"
       fi
 
-# Unit tests of the Helm chart in helm/guardian.
+# Unit tests of the Helm chart in helm/nubus-guardian.
 test-chart-unit:
   stage: test
   image: "gitregistry.knut.univention.de/univention/dev/nubus-for-k8s/common-helm/testrunner:0.30.1@sha256:c11f2d5210be69da131df071a442bfef55ff5892734b33718523579a74193602"
@@ -90,7 +90,7 @@ test-chart-unit:
       when: never
     - when: on_success
   script:
-    - helm dep build helm/guardian
+    - helm dep build helm/nubus-guardian
     - pytest tests/chart
 
 # Compile and test the shipped Guardian policies with the source-built Cerbos binary.

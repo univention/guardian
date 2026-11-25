@@ -66,7 +66,7 @@ def test_policies_from_values_become_files_in_the_chart_directory(helm, chart_pa
     assert 'resource_myapp.yaml' in configmap['data']
 
     volume = next(v for v in pod['volumes'] if v['name'] == 'policies')
-    assert volume['configMap']['name'] == 'release-name-guardian-cerbos-policies'
+    assert volume['configMap']['name'] == 'release-name-nubus-guardian-cerbos-policies'
 
 
 def test_the_validator_sees_exactly_what_the_server_loads(helm, chart_path):

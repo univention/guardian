@@ -23,7 +23,7 @@ Docker network.
 
 On Nubus for Kubernetes,
 the same engine is deployed by the **`guardian`** Helm chart in
-[`helm/guardian/`](helm/guardian/),
+[`helm/nubus-guardian/`](helm/nubus-guardian/),
 a subchart of the Nubus umbrella chart.
 It needs no deployment of its own;
 operators enable it in their Nubus values.
@@ -48,7 +48,7 @@ See [Nubus for Kubernetes](#nubus-for-kubernetes).
   your own policies from another app or package.
 - [`docs/kubernetes-policies.md`](docs/kubernetes-policies.md):
   every way a policy reaches Cerbos in Nubus for Kubernetes.
-- [`helm/guardian/README.md`](helm/guardian/README.md):
+- [`helm/nubus-guardian/README.md`](helm/nubus-guardian/README.md):
   the chart's values, generated from `values.yaml`.
 - [`README.dev.md`](README.dev.md): building, testing and releasing the package
   (internal developer workflows).
@@ -251,7 +251,7 @@ request payloads.
 
 The `guardian` chart deploys one Cerbos Deployment
 and one ClusterIP Service;
-[`helm/guardian/README.md`](helm/guardian/README.md)
+[`helm/nubus-guardian/README.md`](helm/nubus-guardian/README.md)
 documents every value.
 
 ### Reach Cerbos from another pod

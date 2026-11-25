@@ -1,4 +1,4 @@
-# guardian
+# nubus-guardian
 
 A Helm chart for the Nubus Guardian component
 

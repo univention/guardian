@@ -77,9 +77,9 @@ new_stack="$(git -C cerbos rev-parse HEAD)"
 git checkout --quiet -B "${branch}"
 git add cerbos
 if [ "${CERBOS_UPGRADE_TO:-release}" = "release" ]; then
-  sed -i "s/^appVersion: .*/appVersion: \"${target_name#v}\"/" helm/guardian/Chart.yaml
+  sed -i "s/^appVersion: .*/appVersion: \"${target_name#v}\"/" helm/nubus-guardian/Chart.yaml
   helm-docs --chart-search-root=helm
-  git add helm/guardian/Chart.yaml helm/guardian/README.md
+  git add helm/nubus-guardian/Chart.yaml helm/nubus-guardian/README.md
 fi
 git commit --quiet \
   --message "${title}" \

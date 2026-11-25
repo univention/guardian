@@ -4,7 +4,7 @@
 ---
 
 apiVersion: v2
-name: "guardian"
+name: "nubus-guardian"
 description: "A Helm chart for the Nubus Guardian component"
 type: "application"
 
