@@ -17,6 +17,9 @@ helm/**/.kyverno/manifest.yaml
 
 *.db
 *.temp
+.go/
+docker/cerbos/cerbos
+cerbos.log
 __pycache__/
 _build/
 dist/

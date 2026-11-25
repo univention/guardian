@@ -47,6 +47,7 @@ include:
         - helm/guardian/values.yaml
         - helm/guardian/Chart.yaml
         - .gitlab-ci.yml
+  - local: .gitlab-ci-cerbos.yml
 
 variables:
   UCS_VERSION: "5.2-7"    # bump when starting a new UCS release branch
@@ -58,6 +59,9 @@ variables:
   #   helm/guardian/Chart.yaml                               appVersion
   CERBOS_VERSION: "0.57.0"
   CERBOS_IMAGE_DIGEST: "sha256:e5e3b150b3cb0090975605254f255164567d67e233634199fb20972e3eaff300"
+  GIT_SUBMODULE_STRATEGY: recursive
+  # Runners hold no SSH key; they clone the cerbos/ submodule over HTTPS with the job token.
+  GIT_SUBMODULE_FORCE_HTTPS: "true"
   RUN_RENOVATE:
     value: "no"
     options:
@@ -69,6 +73,10 @@ workflow:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_OPEN_MERGE_REQUESTS
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_REF_PROTECTED == "true"
+      # Only protected branches write the Go caches that every other pipeline reads.
+      variables:
+        GOMOD_CACHE_POLICY: "pull-push"
+        GOBUILD_CACHE_POLICY: "pull-push"
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_OPEN_MERGE_REQUESTS
       when: never
     - if: $CI_PIPELINE_SOURCE == "push"
@@ -86,24 +94,27 @@ test-chart-unit:
     - helm dep build helm/guardian
     - pytest tests/chart
 
-# Compile and test the shipped Guardian policies with the pinned Cerbos binary.
+# Compile and test the shipped Guardian policies with the source-built Cerbos binary.
 # This is the policy-correctness gate: it compiles every policy and runs the
 # native tests in policies/tests/. (Only executes if there are changes to the
-# policies dir.) The binary comes from the pre-commit image, which copies it out
-# of the same upstream image CERBOS_IMAGE_DIGEST pins.
+# policies dir or to the cerbos/ submodule.) The binary comes from build-cerbos.
 compile-policies:
-  # Inherited for its image only, the pre-commit one carrying the cerbos
-  # binary; stage, cache, rules and script are all replaced below.
-  extends: ".lint-pre-commit"
+  image: "$GO_IMAGE"
   stage: test
+  needs:
+    - job: build-cerbos
+      artifacts: true
   cache: []
   variables:
     CERBOS_NO_TELEMETRY: "1"
   rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "manual"'
+      when: never
     - changes:
         - univention-guardian/policies/**/*
+        - cerbos
   script:
-    - cerbos compile --no-color univention-guardian/policies
+    - ./docker/cerbos/cerbos compile --no-color univention-guardian/policies
 
 # The manual stop job of debian-aptly would leave every pipeline at "manual",
 # and auto-merge waits for "success".
