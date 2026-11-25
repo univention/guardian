@@ -1,0 +1,4 @@
+[submodule "cerbos"]
+	path = cerbos
+	url = git@git.knut.univention.de:univention/dev/projects/authorization-engine/cerbos.git
+	branch = patches
