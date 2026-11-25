@@ -31,34 +31,10 @@ include:
     inputs:
       debian-package: univention-guardian
       pkg-dir: univention-guardian
-  # Copy the pinned upstream Cerbos image into the artifact registry, which is the
-  # registry both the shipped docker-compose.yaml and the Helm chart pull from.
-  # The pin stays in the CERBOS_* variables below, where Renovate's regex finds it.
-  # Every file holding the pin has to be listed under changes_paths, or a bump
-  # lands without mirroring the image it needs.
-  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/mirror-image@2.28.0"
-    inputs:
-      source: "ghcr.io/cerbos/cerbos"
-      tag: "$CERBOS_VERSION"
-      digest: "$CERBOS_IMAGE_DIGEST"
-      destination: "artifacts.software-univention.de/nubus/images/cerbos"
-      changes_paths:
-        - univention-guardian/conffiles/usr/share/univention-guardian-server/docker-compose.yaml
-        - helm/guardian/values.yaml
-        - helm/guardian/Chart.yaml
-        - .gitlab-ci.yml
   - local: .gitlab-ci-cerbos.yml
 
 variables:
   UCS_VERSION: "5.2-7"    # bump when starting a new UCS release branch
-  # The Cerbos pin lives in three more places;
-  # keep these two variables in sync with all of them.
-  # The custom managers in renovate.json5 bump all four in one MR.
-  #   univention-guardian/conffiles/.../docker-compose.yaml  image:
-  #   helm/guardian/values.yaml                              cerbos.image.tag
-  #   helm/guardian/Chart.yaml                               appVersion
-  CERBOS_VERSION: "0.57.0"
-  CERBOS_IMAGE_DIGEST: "sha256:e5e3b150b3cb0090975605254f255164567d67e233634199fb20972e3eaff300"
   GIT_SUBMODULE_STRATEGY: recursive
   # Runners hold no SSH key; they clone the cerbos/ submodule over HTTPS with the job token.
   GIT_SUBMODULE_FORCE_HTTPS: "true"
@@ -120,3 +96,32 @@ compile-policies:
 # and auto-merge waits for "success".
 aptly-remove:
   allow_failure: true
+
+# The chart pins the image this pipeline built, as container-build wrote it to pushed/cerbos.
+# update-helm-values-tags replaces only the tag, and turns nubus-dev into nubus for a public release.
+package-helm-charts:
+  variables:
+    # common-ci packages helm/<IMAGE_NAME>; empty, it packages every chart under helm/.
+    IMAGE_NAME: ""
+  needs:
+    - job: "pre-semantic-release"
+      artifacts: true
+    - job: "container-build"
+      artifacts: true
+  before_script:
+    - ci/cerbos/set-image.sh "$(cat pushed/cerbos)"
+
+# The package ships the image this pipeline built, so it runs after container-build.
+build-deb:
+  stage: "package"
+  needs:
+    - job: "prepare-aptly"
+    - job: "container-build"
+      artifacts: true
+  before_script:
+    - |
+      set -eu
+      image="$(cat pushed/cerbos)"
+      compose="univention-guardian/conffiles/usr/share/univention-guardian-server/docker-compose.yaml"
+      sed -i "s|^    image: .*/cerbos:.*|    image: ${image}|" "${compose}"
+      grep -F -x "    image: ${image}" "${compose}"

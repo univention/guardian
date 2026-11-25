@@ -3,7 +3,7 @@
 A Helm chart for the Nubus Guardian component
 
 - **Type**: application
-- **AppVersion**: 0.57.0
+- **AppVersion**: 0.58.0
 -
 
 ## Introduction
@@ -85,8 +85,8 @@ lists every way a policy set reaches the container.
   "image": {
     "pullPolicy": null,
     "registry": "",
-    "repository": "nubus/images/cerbos",
-    "tag": "0.57.0@sha256:e5e3b150b3cb0090975605254f255164567d67e233634199fb20972e3eaff300"
+    "repository": "nubus-dev/images/cerbos",
+    "tag": "latest"
   },
   "logLevel": "WARN",
   "policies": {},
@@ -233,8 +233,8 @@ true
 {
   "pullPolicy": null,
   "registry": "",
-  "repository": "nubus/images/cerbos",
-  "tag": "0.57.0@sha256:e5e3b150b3cb0090975605254f255164567d67e233634199fb20972e3eaff300"
+  "repository": "nubus-dev/images/cerbos",
+  "tag": "latest"
 }
 </pre>
 </td>
@@ -262,16 +262,16 @@ null
 			<td>cerbos.image.repository</td>
 			<td>string</td>
 			<td><pre lang="json">
-"nubus/images/cerbos"
+"nubus-dev/images/cerbos"
 </pre>
 </td>
-			<td>Container image repository.</td>
+			<td>Container image repository. Guardian CI builds the image from the cerbos/ submodule, and package-helm-charts pins the image of its own pipeline.</td>
 		</tr>
 		<tr>
 			<td>cerbos.image.tag</td>
 			<td>string</td>
 			<td><pre lang="json">
-"0.57.0@sha256:e5e3b150b3cb0090975605254f255164567d67e233634199fb20972e3eaff300"
+"latest"
 </pre>
 </td>
 			<td>Container image tag.</td>
