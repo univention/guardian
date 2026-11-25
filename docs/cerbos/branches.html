@@ -101,7 +101,7 @@ The steps are in <a href="../../README.dev.md#cerbos-patches">README.dev.md</a>.
     "The nightly rebase-cerbos-patches job rebases the stack onto v0.58.0 and pushes the new commits p1', p2' to the branch cerbos-patches in the patch project. A conflict fails the job, and someone rebases by hand.",
     "The same job pushes a Guardian branch cerbos-patches that bumps the cerbos/ gitlink to p2', and opens the merge request with the range-diff. Its pipeline builds and tests Cerbos, the image and the chart from that commit.",
     "Merge: the Guardian main pipeline runs pin-patches, which force-moves patches to p2' and creates the tag stack/v0.58.0/1 in one atomic push. stack/v0.57.0/1 keeps the old stack reachable.",
-    "A Maintainer tags v0.58.0-nubus1 on Guardian main; the tag pipeline publishes the image and the chart."
+    "A Developer tags v0.58.0-nubus1 on Guardian main; the tag pipeline publishes the image and the chart, and pin-release commits the released image back to main for the errata build."
   ];
   const svg = document.getElementById('branchsvg'), r = document.getElementById('bstep');
   const show = s => {

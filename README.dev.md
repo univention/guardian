@@ -175,11 +175,14 @@ The Helm chart and the Cerbos image share one release tag, `vX.Y.Z-nubusN`.
 1. Read the upstream release `vX.Y.Z` under `cerbos/` on `main`:
 
    ```sh
+   git -C cerbos fetch origin \
+       --tags && \
    git -C cerbos describe \
        --tags \
        --match 'v[0-9]*' \
        --exclude '*-*' \
-       "$(git -C cerbos merge-base HEAD origin/main)"
+       --abbrev=0 \
+       HEAD
    ```
 
 2. Tag `main` with `vX.Y.Z-nubusN`, where `N` is one more than the last release on `vX.Y.Z`,
@@ -187,11 +190,11 @@ The Helm chart and the Cerbos image share one release tag, `vX.Y.Z-nubusN`.
    The tag pipeline fails if `cerbos/` does not contain `vX.Y.Z`.
 3. Check that the tag pipeline signed the image,
    copied it to `nubus/images/cerbos` and published the chart.
-4. Before the next errata release, write the released image into
-   `univention-guardian/conffiles/usr/share/univention-guardian-server/docker-compose.yaml`
-   as `artifacts.software-univention.de/nubus/images/cerbos:X.Y.Z-nubusN@<digest>`.
-   The errata build reads that file from Git.
-   The digest is in the `pushed/cerbos` artifact of `container-build` in the tag pipeline.
+4. Check that `pin-release` committed the released image and the chart version to `main`.
+   The commit sets the image in `values.yaml` and in
+   `univention-guardian/conffiles/usr/share/univention-guardian-server/docker-compose.yaml`,
+   which the errata build reads from Git.
+   A new Cerbos reaches UCS only through a release tag, so start the errata release after this commit.
 
 ### Errata release
 
@@ -201,6 +204,7 @@ For this package it comes down to these steps:
 
 1. Open a Bugzilla bug from the [bug template](#bug-template).
 2. Add the changelog entry with `dch -i`, starting with `Bug #<id>:`, and merge it to `main`.
+   For a Cerbos update, merge it only after `pin-release` of the release tag, see [Chart and Cerbos image](#chart-and-cerbos-image).
    The `debian-errata-build` job builds the package into the `errata<UCS_VERSION>` scope.
 3. In `univention/dev/ucs`, on the branch named by `UCS_VERSION` in `.gitlab-ci.yml`,
    copy `doc/errata/staging/0template.yaml` to `doc/errata/staging/univention-guardian.yaml`,

@@ -142,12 +142,7 @@ build-deb:
     - job: "container-build"
       artifacts: true
   before_script:
-    - |
-      set -eu
-      image="$(cat pushed/cerbos)"
-      compose="univention-guardian/conffiles/usr/share/univention-guardian-server/docker-compose.yaml"
-      sed -i "s|^    image: .*/cerbos:.*|    image: ${image}|" "${compose}"
-      grep -F -x "    image: ${image}" "${compose}"
+    - ci/cerbos/set-image.sh "$(cat pushed/cerbos)"
 
 # The scheduled pipeline runs rebase-cerbos-patches alone, and a release tag publishes only the chart and image.
 # Schedules and tags have no push diff, so the changes rule of the errata jobs would match them.

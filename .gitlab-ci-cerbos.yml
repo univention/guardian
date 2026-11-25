@@ -194,7 +194,7 @@ promote-image-public:
   rules:
     - if: '$CI_COMMIT_TAG'
 
-# Both jobs push to the patch project, one at a time.
+# The jobs that push run one at a time.
 # The image is the one of lint-pre-commit, which has git, curl, jq and helm-docs.
 .cerbos-stack-job:
   image:
@@ -217,6 +217,21 @@ pin-patches:
         - cerbos
   script:
     - ci/cerbos/pin-patches.sh
+
+# After a release tag, main pins the released image and the chart version, see ci/cerbos/pin-release.sh.
+pin-release:
+  extends: ".cerbos-stack-job"
+  stage: "publish"
+  needs:
+    - job: "promote-image-public"
+      artifacts: true
+  variables:
+    GIT_DEPTH: "0"
+    GIT_SUBMODULE_STRATEGY: "none"
+  rules:
+    - if: '$CI_COMMIT_TAG'
+  script:
+    - ci/cerbos/pin-release.sh
 
 # Opens or updates the Cerbos upgrade merge request, see ci/cerbos/rebase-patches.sh.
 # Set CERBOS_UPGRADE_TO to "main" on the schedule or on a manual pipeline to rebase onto upstream main.

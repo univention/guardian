@@ -285,13 +285,13 @@ cerbos:
     # -- Container registry address. Higher precedence than global.imageRegistry.
     registry: ""
     # -- Container image repository.
-    # Guardian CI builds the image from the cerbos/ submodule,
-    # and package-helm-charts pins the image of its own pipeline.
-    repository: "nubus-dev/images/cerbos"
+    # Guardian CI builds the image from the cerbos/ submodule.
+    # package-helm-charts pins the image of its own pipeline, and pin-release commits the last release here.
+    repository: "nubus/images/cerbos"
     # -- Image pull policy. Higher precedence than global.imagePullPolicy.
     pullPolicy: null
     # -- Container image tag.
-    tag: "latest"
+    tag: "0.57.0@sha256:e5e3b150b3cb0090975605254f255164567d67e233634199fb20972e3eaff300"
 
   # -- Policy validation before the server starts.
   policyValidation:
