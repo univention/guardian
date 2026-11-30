@@ -1,3 +1,13 @@
 {
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json"
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "packageRules": [
+    {
+      // pin-release commits each released Cerbos image, see README.dev.md.
+      "description": "Guardian builds and pins its own Cerbos image",
+      "matchPackageNames": [
+        "nubus/images/cerbos"
+      ],
+      "enabled": false
+    }
+  ]
 }
