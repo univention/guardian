@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
 include:
-  - component: $CI_SERVER_FQDN/univention/dev/tooling/ci-components/ai-review@2.28.0
+  - component: $CI_SERVER_FQDN/univention/dev/tooling/ci-components/ai-review@2.29.0
     inputs:
       clear_previous_comments: true
     rules:
@@ -14,7 +14,7 @@ include:
     rules:
       - if: $RUN_RENOVATE == "yes"
   - project: "univention/dev/nubus-for-k8s/common-ci"
-    ref: "v1.72.2"
+    ref: "v1.73.0"
     file:
       - "defaults/stages.yaml"
       - "defaults/nubus-workflow.yaml"
@@ -24,10 +24,10 @@ include:
       - "templates/tagged-release.yaml"
       - "jobs/package-and-publish-helm-charts-external.yaml"
   # Debian package: per-branch test builds, and release to the UCS errata repo.
-  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/debian-aptly@2.28.0"
+  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/debian-aptly@2.29.0"
     inputs:
       pkg-dir: univention-guardian
-  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/debian-errata-build@2.28.0"
+  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/debian-errata-build@2.29.0"
     inputs:
       debian-package: univention-guardian
       pkg-dir: univention-guardian
