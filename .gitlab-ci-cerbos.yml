@@ -4,7 +4,7 @@
 
 include:
   - project: "univention/dev/nubus-for-k8s/common-ci"
-    ref: "v1.72.2"
+    ref: "v1.73.1"
     file:
       - "jobs/container-build-direct-buildkit.yaml"
       # Signs and attests every build; a release tag also copies the image to nubus/images.
