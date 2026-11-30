@@ -7,7 +7,7 @@ services:
     container_name: cerbos
     # build-deb replaces this reference with the image its own pipeline built.
     # The errata build reads it from Git, so pin-release commits the image of each release tag here.
-    image: artifacts.software-univention.de/nubus/images/cerbos:0.57.0@sha256:e5e3b150b3cb0090975605254f255164567d67e233634199fb20972e3eaff300
+    image: artifacts.software-univention.de/nubus/images/cerbos:0.58.0-nubus1@sha256:27af7cfaee34e9872ddce2721baf77e674306a07adb5c66765c0107d53a6bc6d
     # Cerbos is built FROM scratch (static binary, no /etc/passwd), so UID must be numeric.
     # guardian-server system user is created with this fixed UID by the Debian package preinst.
     user: "64110:64110"

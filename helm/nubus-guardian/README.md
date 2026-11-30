@@ -85,7 +85,7 @@ lists every way a policy set reaches the container.
     "pullPolicy": null,
     "registry": "",
     "repository": "nubus/images/cerbos",
-    "tag": "0.57.0@sha256:e5e3b150b3cb0090975605254f255164567d67e233634199fb20972e3eaff300"
+    "tag": "0.58.0-nubus1@sha256:27af7cfaee34e9872ddce2721baf77e674306a07adb5c66765c0107d53a6bc6d"
   },
   "logLevel": "WARN",
   "policies": {},
@@ -233,7 +233,7 @@ true
   "pullPolicy": null,
   "registry": "",
   "repository": "nubus/images/cerbos",
-  "tag": "0.57.0@sha256:e5e3b150b3cb0090975605254f255164567d67e233634199fb20972e3eaff300"
+  "tag": "0.58.0-nubus1@sha256:27af7cfaee34e9872ddce2721baf77e674306a07adb5c66765c0107d53a6bc6d"
 }
 </pre>
 </td>
@@ -270,7 +270,7 @@ null
 			<td>cerbos.image.tag</td>
 			<td>string</td>
 			<td><pre lang="json">
-"0.57.0@sha256:e5e3b150b3cb0090975605254f255164567d67e233634199fb20972e3eaff300"
+"0.58.0-nubus1@sha256:27af7cfaee34e9872ddce2721baf77e674306a07adb5c66765c0107d53a6bc6d"
 </pre>
 </td>
 			<td>Container image tag.</td>
