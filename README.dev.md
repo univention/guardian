@@ -33,10 +33,9 @@ docker ps                                                # cerbos healthy
 
 ## UCS package builds on the main branch
 
-Pipeline jobs automatically build the UCS packages `univention-guardian` and
-`ucs-test-guardian` via repo-ng after pushing to `main`.
-
-**You need to bump the version in `univention-guardian/debian/changelog`**
+A release tag on `main` builds the UCS packages `univention-guardian` and
+`ucs-test-guardian` via repo-ng, see [Chart and Cerbos image](#chart-and-cerbos-image).
+A push to `main` builds no package.
 
 These packages are available in the internal apt repository:
 
@@ -53,7 +52,9 @@ The UCS version for the build system can be configured in `.gitlab-ci.yml`.
 
 Update `UCS_VERSION` in `.gitlab-ci.yml` to the new patchlevel version.
 Bump the MINOR version of the debian package version in
-`univention-guardian/debian/changelog` (no release need if that is the only changes).
+`univention-guardian/debian/changelog` with the distribution `UNRELEASED`,
+for example `dch --newversion 1.2.0 --distribution UNRELEASED "Bump the version for UCS 5.2-8."`.
+The next release tag releases that version.
 
 ### New UCS major/minor version
 
@@ -65,7 +66,8 @@ The `main` branch should always be for the newest UCS version.
 
 Update `UCS_VERSION` in `.gitlab-ci.yml` to the new patchlevel version.
 Bump the MAJOR version of the debian package version in
-`univention-guardian/debian/changelog` (no release need if that is the only changes).
+`univention-guardian/debian/changelog` as for a new patchlevel version.
+Release tags build packages only from `main`; build updates for the old UCS version by hand.
 
 And create a new component App version in the provider portal (test App Center)
 for the corresponding UCS version.
@@ -185,16 +187,33 @@ The Helm chart and the Cerbos image share one release tag, `vX.Y.Z-nubusN`.
        HEAD
    ```
 
-2. Tag `main` with `vX.Y.Z-nubusN`, where `N` is one more than the last release on `vX.Y.Z`,
-   and push the tag.
+2. Tag a commit on `main` with `vX.Y.Z-nubusN`,
+   where `N` is one more than the last release on `vX.Y.Z`, and push the tag.
    The tag pipeline fails if `cerbos/` does not contain `vX.Y.Z`.
+   Every release tag builds the Debian package.
+   Annotate the tag with one changelog entry per line, without a bullet;
+   a tag without annotation gets a generic entry:
+
+   ```sh
+   git tag \
+       --annotate v0.58.0-nubus2 \
+       --message "Bug #60216: Update Cerbos to 0.58.0." && \
+   git push \
+       origin \
+       v0.58.0-nubus2
+   ```
+
 3. Check that the tag pipeline signed the image,
    copied it to `nubus/images/cerbos` and published the chart.
 4. Check that `pin-release` committed the released image and the chart version to `main`.
    The commit sets the image in `values.yaml` and in
    `univention-guardian/conffiles/usr/share/univention-guardian-server/docker-compose.yaml`,
    which the errata build reads from Git.
-   A new Cerbos reaches UCS only through a release tag, so start the errata release after this commit.
+   It adds the changelog entry under the next patch version,
+   or releases an `UNRELEASED` top version, which may hold hand-written entries.
+   `errata-import` and `errata-build` then build the package from `main`.
+   `pin-release` fails if the tagged commit is not on `main` or `main` already pins this or a newer release,
+   so after a failed errata build retry `errata-import`, not `pin-release`.
 
 ### Errata release
 
@@ -203,9 +222,10 @@ in the dev handbook describes the full process.
 For this package it comes down to these steps:
 
 1. Open a Bugzilla bug from the [bug template](#bug-template).
-2. Add the changelog entry with `dch -i`, starting with `Bug #<id>:`, and merge it to `main`.
-   For a Cerbos update, merge it only after `pin-release` of the release tag, see [Chart and Cerbos image](#chart-and-cerbos-image).
-   The `debian-errata-build` job builds the package into the `errata<UCS_VERSION>` scope.
+2. Merge the change, then push a release tag annotated with `Bug #<id>: <entry>`,
+   see [Chart and Cerbos image](#chart-and-cerbos-image).
+   `pin-release` writes the changelog entry,
+   and `errata-import` and `errata-build` in the same tag pipeline build the package into the `errata<UCS_VERSION>` scope.
 3. In `univention/dev/ucs`, on the branch named by `UCS_VERSION` in `.gitlab-ci.yml`,
    copy `doc/errata/staging/0template.yaml` to `doc/errata/staging/univention-guardian.yaml`,
    or `0security-template.yaml` if the update fixes CVEs.

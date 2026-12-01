@@ -218,7 +218,7 @@ pin-patches:
   script:
     - ci/cerbos/pin-patches.sh
 
-# After a release tag, main pins the released image and the chart version, see ci/cerbos/pin-release.sh.
+# After a release tag, main pins the released image, the chart version and a changelog entry, see ci/cerbos/pin-release.sh.
 pin-release:
   extends: ".cerbos-stack-job"
   stage: "publish"
