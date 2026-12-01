@@ -291,7 +291,7 @@ cerbos:
     # -- Image pull policy. Higher precedence than global.imagePullPolicy.
     pullPolicy: null
     # -- Container image tag.
-    tag: "0.58.0-nubus1@sha256:27af7cfaee34e9872ddce2721baf77e674306a07adb5c66765c0107d53a6bc6d"
+    tag: "0.58.0-nubus2@sha256:904262e5b118e8e09f5191090ef8a682b37ccde052a846c9807ed8516eea43c3"
 
   # -- Policy validation before the server starts.
   policyValidation:
