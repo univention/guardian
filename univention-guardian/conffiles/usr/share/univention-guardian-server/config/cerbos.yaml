@@ -30,6 +30,9 @@ def _list(name, default):
 
 audit_logging = configRegistry.is_true('guardian/cerbos/audit-logging/enabled', False)
 
+with open('/usr/share/univention-guardian-server/ldap-schema.yaml') as fd:
+    ldap_schema = yaml.safe_load(fd)
+
 cerbos_config = {
     'server': {
         # 'httpListenAddr': _value('guardian/cerbos/server/http-listen-addr', ':3592'),
@@ -89,6 +92,9 @@ cerbos_config = {
         # 'defaultScope': _value('guardian/cerbos/engine/default-scope', ''),
         # 'lenientScopeSearch': _bool('guardian/cerbos/engine/lenient-scope-search', False),
         'policyLoaderTimeout': _value('guardian/cerbos/engine/policy-loader-timeout', '2s'),
+        'globals': {
+            'ldapSchema': ldap_schema,
+        },
     },
     'telemetry': {
         'disabled': True,

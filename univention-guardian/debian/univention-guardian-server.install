@@ -1,1 +1,2 @@
 listener/src/cerbos-policies.py	usr/lib/univention-directory-listener/system/
+ldap-schema.yaml	usr/share/univention-guardian-server/
