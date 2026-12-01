@@ -1,3 +1,10 @@
+univention-guardian (1.1.4) unstable; urgency=medium
+
+  * Configure the LDAP schema for the LDAP DN CEL functions, so that
+    Univention attribute types compare like in the directory.
+
+ -- Marius Meschter <marius.meschter@univention.de>  Tue, 01 Dec 2026 15:01:39 +0000
+
 univention-guardian (1.1.3) unstable; urgency=medium
 
   * Bug #60216: expose Cerbos settings through UCR
