@@ -38,10 +38,11 @@ func runSteps(t *testing.T, src source, steps []step) string {
 			t.Fatalf("%s: err = %v, want error %v", s.name, err, s.wantErr)
 		}
 		p := principal(t, nil, []any{"my_ouadmin"})
-		if err := current.Load().mapping.MapPrincipal(p); err != nil {
-			t.Fatal(err)
+		err = current.Load().mapping.MapPrincipal(p)
+		if (err != nil) != (s.want == nil) {
+			t.Fatalf("%s: mapping error = %v, want roles %v", s.name, err, s.want)
 		}
-		if got := p.GetRoles(); !slices.Equal(got, s.want) {
+		if got := p.GetRoles(); err == nil && !slices.Equal(got, s.want) {
 			t.Fatalf("%s: roles = %v, want %v", s.name, got, s.want)
 		}
 	}

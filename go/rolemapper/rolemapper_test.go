@@ -4,6 +4,7 @@
 package rolemapper
 
 import (
+	"reflect"
 	"slices"
 	"testing"
 
@@ -38,7 +39,8 @@ func TestMapPrincipal(t *testing.T) {
 	}{
 		{"known role", nil, []any{"my_ouadmin"}, []string{"udm_ouadmin", "umc_ouadmin"}},
 		{"context is ignored", nil, []any{"my_ouadmin&context_udm_position=ou=schule1,dc=base"}, []string{"udm_ouadmin", "umc_ouadmin"}},
-		{"unknown role", nil, []any{"does_not_exist"}, nil},
+		{"unknown role next to a known one", nil, []any{"does_not_exist", "portal_admin"}, []string{"portal_admin", "umc_ouadmin"}},
+		{"unknown role next to the request's roles", []string{"user"}, []any{"does_not_exist"}, []string{"user"}},
 		{"no guardianRoles attribute", []string{"user"}, nil, []string{"user"}},
 		{"roles of the request are kept", []string{"user"}, []any{"my_ouadmin"}, []string{"user", "udm_ouadmin", "umc_ouadmin"}},
 		{"no duplicates across guardianRoles", nil, []any{"my_ouadmin", "portal_admin"}, []string{"udm_ouadmin", "umc_ouadmin", "portal_admin"}},
@@ -58,13 +60,16 @@ func TestMapPrincipal(t *testing.T) {
 	}
 }
 
-func TestMapPrincipalRejectsMalformedAttribute(t *testing.T) {
+func TestMapPrincipalErrors(t *testing.T) {
 	notAList := &enginev1.Principal{Id: "anna", Attr: map[string]*structpb.Value{AttrGuardianRoles: structpb.NewStringValue("my_ouadmin")}}
 	if err := mapping.MapPrincipal(notAList); err == nil {
 		t.Error("attribute that is not a list: no error")
 	}
 	if err := mapping.MapPrincipal(principal(t, nil, []any{"my_ouadmin", 42.0})); err == nil {
 		t.Error("value that is not a string: no error")
+	}
+	if err := mapping.MapPrincipal(principal(t, nil, []any{"does_not_exist"})); err == nil {
+		t.Error("no known guardianRole and no roles: no error")
 	}
 }
 
@@ -87,5 +92,61 @@ func TestParse(t *testing.T) {
 		if _, err := Parse([]byte(invalid)); err == nil {
 			t.Errorf("Parse(%s): no error", invalid)
 		}
+	}
+}
+
+func TestMapPrincipalContextRoles(t *testing.T) {
+	const schule1, schule2 = "ou=schule1,dc=base", "ou=schule2,dc=base"
+	tests := []struct {
+		name          string
+		guardianRoles []any
+		want          []any
+	}{
+		{"no context", []any{"my_ouadmin"}, nil},
+		{"only roles with hasContext", []any{"my_ouadmin&udm:contexts:position=" + schule1},
+			[]any{map[string]any{"role": "udm_ouadmin", "position": schule1}}},
+		{"key without a prefix", []any{"my_ouadmin&position=" + schule1},
+			[]any{map[string]any{"role": "udm_ouadmin", "position": schule1}}},
+		{"same role with two contexts", []any{"my_ouadmin&position=" + schule1, "my_ouadmin&position=" + schule2},
+			[]any{map[string]any{"role": "udm_ouadmin", "position": schule1}, map[string]any{"role": "udm_ouadmin", "position": schule2}}},
+		{"same value twice", []any{"my_ouadmin&position=" + schule1, "my_ouadmin&position=" + schule1},
+			[]any{map[string]any{"role": "udm_ouadmin", "position": schule1}}},
+		{"two keys in one value", []any{"my_ouadmin&position=" + schule1 + "&udm:contexts:school=gym"},
+			[]any{map[string]any{"role": "udm_ouadmin", "position": schule1, "school": "gym"}}},
+		{"part without = is skipped", []any{"my_ouadmin&broken&position=" + schule1},
+			[]any{map[string]any{"role": "udm_ouadmin", "position": schule1}}},
+		{"a context can't replace the role", []any{"my_ouadmin&role=domain_admin&position=" + schule1},
+			[]any{map[string]any{"role": "udm_ouadmin", "position": schule1}}},
+		{"unknown role with context", []any{"does_not_exist&position=" + schule1, "portal_admin"}, nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := principal(t, nil, tt.guardianRoles)
+			if err := mapping.MapPrincipal(p); err != nil {
+				t.Fatal(err)
+			}
+			var got []any
+			if v, ok := p.GetAttr()[AttrContextRoles]; ok {
+				got = v.GetListValue().AsSlice()
+			}
+			if !reflect.DeepEqual(got, tt.want) {
+				t.Errorf("context_roles = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestMapPrincipalReplacesContextRolesOfTheClient(t *testing.T) {
+	p := principal(t, nil, []any{"my_ouadmin"})
+	forged, err := structpb.NewValue([]any{map[string]any{"role": "udm_ouadmin", "position": "dc=base"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.Attr[AttrContextRoles] = forged
+	if err := mapping.MapPrincipal(p); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := p.GetAttr()[AttrContextRoles]; ok {
+		t.Error("the client's context_roles survived the mapping")
 	}
 }

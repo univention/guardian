@@ -38,7 +38,10 @@ type snapshot struct {
 
 func (s *snapshot) mapPrincipal(p *enginev1.Principal) error {
 	if err := s.mapping.MapPrincipal(p); err != nil {
-		return err
+		if s.version == "" {
+			return fmt.Errorf("%w (no mapping loaded yet)", err)
+		}
+		return fmt.Errorf("%w (mapping version %s)", err, s.version)
 	}
 	if s.version != "" {
 		if p.Attr == nil {
