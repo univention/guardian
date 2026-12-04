@@ -1,3 +1,9 @@
+univention-guardian (1.1.5) UNRELEASED; urgency=medium
+
+  * Bug #60226: UCS 5.2-8 version bump
+
+ -- Rehema Owino <rehema.owino@univention.de>  Fri, 04 Dec 2026 14:20:51 +0300
+
 univention-guardian (1.1.4) unstable; urgency=medium
 
   * Configure the LDAP schema for the LDAP DN CEL functions, so that
