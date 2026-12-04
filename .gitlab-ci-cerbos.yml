@@ -179,6 +179,29 @@ smoke-cerbos:
       when: "never"
     - when: "on_success"
 
+# The rolemapper module in go/rolemapper: its tests, including the one that fails when Cerbos
+# adds a request with a principal the interceptor misses, then requests through the built binary.
+test-rolemapper:
+  stage: "test"
+  image: "$GO_IMAGE"
+  cache:
+    - *gomod-cache
+  needs:
+    - job: "build-cerbos"
+      artifacts: true
+  script:
+    - (cd go/rolemapper && GOWORK=off go test -race ./...)
+    - ci/cerbos/rolemapper-e2e.sh docker/cerbos/cerbos
+  artifacts:
+    when: "always"
+    paths:
+      - "rolemapper-e2e.log"
+    expire_in: "1 week"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+      when: "never"
+    - when: "on_success"
+
 # The image is built from the binary build-cerbos compiled, not from a Go build inside Docker.
 container-build:
   stage: "package"

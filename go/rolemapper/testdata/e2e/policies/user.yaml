@@ -1,0 +1,13 @@
+apiVersion: api.cerbos.dev/v1
+resourcePolicy:
+  version: default
+  resource: user
+  rules:
+    - actions: ["view"]
+      effect: EFFECT_ALLOW
+      roles: ["udm_ouadmin"]
+      condition:
+        match:
+          expr: >-
+            P.attr.context_roles.exists(c, c.role == "udm_ouadmin"
+              && ldapDN(c.position).matchSubtree(ldapDN(R.attr.position)))

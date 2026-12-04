@@ -1,0 +1,15 @@
+{
+  "guardianRoles": {
+    "my_ouadmin": {
+      "cerbosRoles": [
+        {
+          "hasContext": true,
+          "name": "udm_ouadmin"
+        },
+        {
+          "name": "umc_ouadmin"
+        }
+      ]
+    }
+  }
+}
