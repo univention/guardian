@@ -13,6 +13,6 @@ version: "0.58.0-nubus2"
 
 dependencies:
   - name: "nubus-common"
-    version: "0.29.18"
+    version: "0.30.2"
     repository: "oci://artifacts.software-univention.de/nubus/charts"
 ...
