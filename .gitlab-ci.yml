@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
 include:
-  - component: $CI_SERVER_FQDN/univention/dev/tooling/ci-components/ai-review@2.29.0
+  - component: $CI_SERVER_FQDN/univention/dev/tooling/ci-components/ai-review@2.30.0
     inputs:
       clear_previous_comments: true
     rules:
@@ -14,7 +14,7 @@ include:
     rules:
       - if: $RUN_RENOVATE == "yes"
   - project: "univention/dev/nubus-for-k8s/common-ci"
-    ref: "v1.73.1"
+    ref: "v1.74.0"
     file:
       - "defaults/stages.yaml"
       - "defaults/nubus-workflow.yaml"
@@ -24,10 +24,10 @@ include:
       - "templates/tagged-release.yaml"
       - "jobs/package-and-publish-helm-charts-external.yaml"
   # Debian package: per-branch test builds, and release to the UCS errata repo.
-  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/debian-aptly@2.29.0"
+  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/debian-aptly@2.30.0"
     inputs:
       pkg-dir: univention-guardian
-  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/debian-errata-build@2.29.0"
+  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/debian-errata-build@2.30.0"
     inputs:
       debian-package: univention-guardian
       pkg-dir: univention-guardian
@@ -83,7 +83,7 @@ pre-semantic-release:
 # Unit tests of the Helm chart in helm/nubus-guardian.
 test-chart-unit:
   stage: test
-  image: "gitregistry.knut.univention.de/univention/dev/nubus-for-k8s/common-helm/testrunner:0.30.1@sha256:c11f2d5210be69da131df071a442bfef55ff5892734b33718523579a74193602"
+  image: "gitregistry.knut.univention.de/univention/dev/nubus-for-k8s/common-helm/testrunner:0.30.2@sha256:ddbefe5c47007c0a95ca9fb9052a920bfc5c80fb03f254bd6f5fd532c60c425b"
   needs: []
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule"
