@@ -103,6 +103,7 @@ func interceptor(mapPrincipal func(*enginev1.Principal) error) grpc.UnaryServerI
 		// A request without a principal fails validation after this interceptor.
 		if principal := principalOf(req); principal != nil {
 			if err := mapPrincipal(principal); err != nil {
+				rejectedRequests.Add(ctx, 1)
 				return nil, status.Errorf(codes.InvalidArgument, "mapping principal: %v", err)
 			}
 		}

@@ -72,8 +72,10 @@ func poll(src source, current *atomic.Pointer[snapshot], interval time.Duration)
 func update(ctx context.Context, src source, current *atomic.Pointer[snapshot]) error {
 	s, err := src.load(ctx, current.Load().version)
 	if err != nil {
+		sourceErrors.Add(ctx, 1)
 		return err
 	}
+	lastSuccessfulRead.Record(ctx, time.Now().Unix())
 	if s != nil {
 		current.Store(s)
 		slog.Info("updated the guardianRoles mapping", "source", src, "version", s.version, "guardianRoles", len(s.mapping))
